@@ -91,6 +91,7 @@ android {
     compileSdkVersion 36
     defaultConfig {
         applicationId "org.levimc.launcher"
+        applicationIdSuffix ".mystic"
         minSdkVersion 28
         targetSdkVersion 35
         versionCode getVersionCodeByTimestamp()
