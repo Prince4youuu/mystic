@@ -130,6 +130,7 @@ public class ModsFullscreenActivity extends BaseActivity {
         UiKit.applyPrimary(addModButton);
         addModButton.setOnClickListener(v -> startFilePicker());
         findViewById(R.id.mods_get_button).setOnClickListener(this::openLeviMC);
+        findViewById(R.id.mods_mystic_button).setOnClickListener(v -> installMysticPacks());
         subtitle = findViewById(R.id.mods_subtitle);
         countLabel = findViewById(R.id.mods_count);
         progress = findViewById(R.id.mods_progress);
@@ -171,6 +172,40 @@ public class ModsFullscreenActivity extends BaseActivity {
         });
         View root = findViewById(android.R.id.content);
         if (root != null) new PersonalizationManager(this).applyAccentToView(root, this);
+    }
+
+    /** Installs the AI Chat, Imagine, Friends Chat and Buddy packs that ship inside this app. */
+    private void installMysticPacks() {
+        new Thread(() -> {
+            java.util.List<Uri> uris = new java.util.ArrayList<>();
+            try {
+                String[] names = getAssets().list("mystic_packs");
+                java.io.File dir = new java.io.File(getCacheDir(), "mystic_packs");
+                dir.mkdirs();
+                if (names != null) {
+                    for (String n : names) {
+                        java.io.File out = new java.io.File(dir, n);
+                        try (java.io.InputStream in = getAssets().open("mystic_packs/" + n);
+                             java.io.OutputStream os = new java.io.FileOutputStream(out)) {
+                            byte[] buf = new byte[16384];
+                            int r;
+                            while ((r = in.read(buf)) > 0) os.write(buf, 0, r);
+                        }
+                        uris.add(Uri.fromFile(out));
+                    }
+                }
+            } catch (java.io.IOException e) {
+                runOnUiThread(() -> Toast.makeText(this, "Mystic packs: " + e.getMessage(), Toast.LENGTH_LONG).show());
+                return;
+            }
+            runOnUiThread(() -> {
+                if (uris.isEmpty()) {
+                    Toast.makeText(this, "No bundled packs in this build", Toast.LENGTH_LONG).show();
+                } else {
+                    fileHandler.processIncomingFilesWithConfirmation(uris, createImportCallback(), true);
+                }
+            });
+        }).start();
     }
 
     private void openLeviMC(View anchor) {
