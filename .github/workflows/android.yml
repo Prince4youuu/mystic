@@ -156,6 +156,7 @@ jobs:
           pack "AI Imagine" libai_imagine.so manifest_imagine.json imagine
           pack "Friends Chat" liblevi_chat.so manifest_chat.json friends
           pack "Buddy Pack" liblevi_buddy.so manifest_buddy.json buddy
+          pack "Reply Helper" libreply_helper.so manifest_reply.json reply
           ls -la "$OUT"
 
       - name: Grant Execute Permission to gradlew
