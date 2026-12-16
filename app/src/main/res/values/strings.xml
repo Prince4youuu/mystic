@@ -1107,5 +1107,5 @@
     <string name="bg_media_blur_unavailable">Android 12+</string>
     <string name="screenshot_saved">Screenshot saved</string>
     <string name="backup_select_downloads">Select the Downloads folder to save backups in Downloads/LeviLauncher/Backups.</string>
-    <string name="mystic_packs_install">Install Mystic packs (AI Chat, Imagine, Friends Chat, Buddy, Reply Helper, English Tutor)</string>
+    <string name="mystic_packs_install">Install Mystic Suite (all mods in one pack)</string>
 </resources>

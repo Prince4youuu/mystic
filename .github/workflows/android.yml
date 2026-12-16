@@ -152,12 +152,7 @@ jobs:
             d=$(mktemp -d); cp "build/out/$2" "$d/"; cp "$3" "$d/manifest.json"; cp "icons/$4.png" "$d/icon.png"
             (cd "$d" && zip -q -r "$OUT/$1.levipack" icon.png manifest.json "$2")
           }
-          pack "AI Chat" libai_chat.so manifest.json ai_chat
-          pack "AI Imagine" libai_imagine.so manifest_imagine.json imagine
-          pack "Friends Chat" liblevi_chat.so manifest_chat.json friends
-          pack "Buddy Pack" liblevi_buddy.so manifest_buddy.json buddy
-          pack "Reply Helper" libreply_helper.so manifest_reply.json reply
-          pack "English Tutor" libenglish_tutor.so manifest_tutor.json tutor
+          pack "Mystic Suite" libmystic_suite.so manifest_suite.json suite
           ls -la "$OUT"
 
       - name: Grant Execute Permission to gradlew
