@@ -157,6 +157,7 @@ jobs:
           pack "Friends Chat" liblevi_chat.so manifest_chat.json friends
           pack "Buddy Pack" liblevi_buddy.so manifest_buddy.json buddy
           pack "Reply Helper" libreply_helper.so manifest_reply.json reply
+          pack "English Tutor" libenglish_tutor.so manifest_tutor.json tutor
           ls -la "$OUT"
 
       - name: Grant Execute Permission to gradlew
