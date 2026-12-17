@@ -35,7 +35,9 @@ object NativeBridgeHelper {
                     System.loadLibrary("gxcore")
                     gxcoreLoaded = true
                     true
-                } catch (_: Throwable) {
+                } catch (t: Throwable) {
+                    // Keep the real dlopen reason (for example a missing libdiscord_partner_sdk.so) in logcat.
+                    android.util.Log.e("NativeBridgeHelper", "Failed to load libgxcore.so", t)
                     false
                 }
             }
