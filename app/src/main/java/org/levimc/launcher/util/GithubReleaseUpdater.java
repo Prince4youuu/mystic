@@ -47,19 +47,48 @@ public class GithubReleaseUpdater {
         this.permissionResultLauncher = permissionResultLauncher;
     }
 
+    public static final String MYSTIC_OWNER = "Prince4youuu";
+    public static final String MYSTIC_REPO = "mystic";
+
+    // "v1.2.0-beta" -> 1.2.0; anything non-numeric in a segment is read as its leading digits (or 0).
+    static int leadingInt(String part) {
+        int n = 0;
+        for (int i = 0; i < part.length() && Character.isDigit(part.charAt(i)); i++) {
+            n = n * 10 + (part.charAt(i) - '0');
+        }
+        return n;
+    }
+
     public static int compareVersion(String a, String b) {
-        a = a.startsWith("v") ? a.substring(1) : a;
-        b = b.startsWith("v") ? b.substring(1) : b;
+        a = a == null ? "" : a.trim();
+        b = b == null ? "" : b.trim();
+        a = a.startsWith("v") || a.startsWith("V") ? a.substring(1) : a;
+        b = b.startsWith("v") || b.startsWith("V") ? b.substring(1) : b;
+        a = a.split("[-+]", 2)[0];
+        b = b.split("[-+]", 2)[0];
         String[] x = a.split("\\.");
         String[] y = b.split("\\.");
         int len = Math.max(x.length, y.length);
         for (int i = 0; i < len; i++) {
-            int vi = i < x.length ? Integer.parseInt(x[i]) : 0;
-            int vj = i < y.length ? Integer.parseInt(y[i]) : 0;
+            int vi = i < x.length ? leadingInt(x[i]) : 0;
+            int vj = i < y.length ? leadingInt(y[i]) : 0;
             if (vi > vj) return 1;
             if (vi < vj) return -1;
         }
         return 0;
+    }
+
+    // Prefer an APK whose name says Mystic, so a stray APK on a release can't be installed by mistake.
+    static String pickApkUrl(JSONArray assets) throws Exception {
+        String fallback = null;
+        for (int i = 0; i < assets.length(); i++) {
+            JSONObject asset = assets.getJSONObject(i);
+            String name = asset.getString("name").toLowerCase(java.util.Locale.ROOT);
+            if (!name.endsWith(APK_ASSET_KEYWORD) || name.contains("debug")) continue;
+            if (name.contains("mystic")) return asset.getString("browser_download_url");
+            if (fallback == null) fallback = asset.getString("browser_download_url");
+        }
+        return fallback;
     }
 
     public void checkUpdate() {
@@ -73,20 +102,13 @@ public class GithubReleaseUpdater {
 
             @Override
             public void onResponse(Call call, Response response) {
-                try {
-                    String body = response.body().string();
+                try (Response r = response) {
+                    String body = r.body().string();
                     JSONObject json = new JSONObject(body);
                     String latestVersion = json.getString("tag_name");
+                    if (latestVersion.isEmpty()) return;
                     JSONArray assets = json.getJSONArray("assets");
-                    String downloadUrl = null;
-                    for (int i = 0; i < assets.length(); i++) {
-                        JSONObject asset = assets.getJSONObject(i);
-                        String name = asset.getString("name");
-                        if (name.endsWith(APK_ASSET_KEYWORD)) {
-                            downloadUrl = asset.getString("browser_download_url");
-                            break;
-                        }
-                    }
+                    String downloadUrl = pickApkUrl(assets);
                     if (downloadUrl == null) {
                         Log.e(TAG, "No APK asset found in release.");
                         return;
@@ -99,7 +121,7 @@ public class GithubReleaseUpdater {
                                 Toast.makeText(activity, activity.getString(R.string.already_latest_version, localVersion), Toast.LENGTH_SHORT).show());
                     }
                 } catch (Exception e) {
-                    Log.e(TAG, "Parse error: " + e.getMessage());
+                    Log.e(TAG, "Update check failed: " + e);
                 }
             }
         });
@@ -116,20 +138,13 @@ public class GithubReleaseUpdater {
 
             @Override
             public void onResponse(Call call, Response response) {
-                try {
-                    String body = response.body().string();
+                try (Response r = response) {
+                    String body = r.body().string();
                     JSONObject json = new JSONObject(body);
                     String latestVersion = json.getString("tag_name");
+                    if (latestVersion.isEmpty()) return;
                     JSONArray assets = json.getJSONArray("assets");
-                    String downloadUrl = null;
-                    for (int i = 0; i < assets.length(); i++) {
-                        JSONObject asset = assets.getJSONObject(i);
-                        String name = asset.getString("name");
-                        if (name.endsWith(APK_ASSET_KEYWORD)) {
-                            downloadUrl = asset.getString("browser_download_url");
-                            break;
-                        }
-                    }
+                    String downloadUrl = pickApkUrl(assets);
                     if (downloadUrl == null) {
                         Log.e(TAG, "No APK asset found in release.");
                         return;
@@ -143,7 +158,7 @@ public class GithubReleaseUpdater {
                         showUpdateDialogWithIgnore(latestVersion, downloadUrl);
                     }
                 } catch (Exception e) {
-                    Log.e(TAG, "Parse error: " + e.getMessage());
+                    Log.e(TAG, "Update check failed: " + e);
                 }
             }
         });

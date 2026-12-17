@@ -1369,7 +1369,7 @@ public class SettingsActivity extends BaseActivity {
             updateButtonTapCount = 0;
             triggerEasterEgg();
         } else {
-            new GithubReleaseUpdater(this, "LiteLDev", "LeviLauncher-Android", permissionResultLauncher).checkUpdate();
+            new GithubReleaseUpdater(this, GithubReleaseUpdater.MYSTIC_OWNER, GithubReleaseUpdater.MYSTIC_REPO, permissionResultLauncher).checkUpdate();
         }
     }
 
